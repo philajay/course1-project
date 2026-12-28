@@ -1,0 +1,20 @@
+{
+  "name": "bazaar-api",
+  "private": true,
+  "version": "1.0.0",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-functions": "^6.3.0"
+  },
+  "overrides": {
+    "@firebase/util": "1.15.3"
+  }
+}
