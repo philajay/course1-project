@@ -12,6 +12,9 @@ export const CATEGORY_EMOJI = {
 
 export const CACHE_KEY = "bazaar-catalog-v1";
 
+export const FREE_DELIVERY_THRESHOLD = 499;
+export const STANDARD_DELIVERY_FEE = 40;
+
 const inr = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",

@@ -1,5 +1,9 @@
 import { useEffect } from "react";
-import { formatINR } from "../lib.js";
+import {
+  FREE_DELIVERY_THRESHOLD,
+  STANDARD_DELIVERY_FEE,
+  formatINR,
+} from "../lib.js";
 import { CloseIcon } from "./icons.jsx";
 
 export default function CartDrawer({
@@ -31,6 +35,10 @@ export default function CartDrawer({
   if (!open) return null;
 
   const count = items.reduce((sum, entry) => sum + entry.quantity, 0);
+  const progress = Math.min(subtotal / FREE_DELIVERY_THRESHOLD, 1) * 100;
+  const remaining = Math.max(FREE_DELIVERY_THRESHOLD - subtotal, 0);
+  const freeDeliveryUnlocked = subtotal >= FREE_DELIVERY_THRESHOLD;
+  const deliverySavings = freeDeliveryUnlocked ? STANDARD_DELIVERY_FEE : 0;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -142,11 +150,82 @@ export default function CartDrawer({
             </ul>
 
             <footer className="border-t border-brand-line bg-[#fafafa] px-5 py-4 dark:border-[#242934] dark:bg-[#151820]">
+              <div className="mb-3">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                  {freeDeliveryUnlocked ? (
+                    <span className="text-brand-greenText dark:text-[#5fce74]">
+                      🎉 Free delivery unlocked
+                    </span>
+                  ) : (
+                    <span className="text-brand-ink dark:text-[#f2f3f5]">
+                      Add{" "}
+                      <span className="font-bold text-brand-greenText dark:text-[#5fce74]">
+                        {formatINR(remaining)}
+                      </span>{" "}
+                      more for free delivery
+                    </span>
+                  )}
+                  <span className="shrink-0 text-brand-mute dark:text-[#9aa1ad]">
+                    {Math.round(progress)}%
+                  </span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label="Free delivery progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress)}
+                  className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#e8e8e8] dark:bg-[#2c3240]"
+                >
+                  <div
+                    className="h-full rounded-full bg-brand-green transition-all duration-300"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                {!freeDeliveryUnlocked && (
+                  <p className="mt-1 text-[11px] text-brand-mute dark:text-[#9aa1ad]">
+                    Free delivery on orders of {formatINR(FREE_DELIVERY_THRESHOLD)} or more.
+                  </p>
+                )}
+              </div>
+
               <div className="flex items-center justify-between text-base font-bold text-brand-ink dark:text-white">
                 <span>Subtotal</span>
                 <span aria-live="polite">{formatINR(subtotal)}</span>
               </div>
-              <p className="mt-1 text-[11px] text-brand-mute dark:text-[#9aa1ad]">
+
+              <div className="mt-2 rounded-lg border border-brand-line bg-white px-3 py-2 text-xs dark:border-[#2c3240] dark:bg-[#1a1d24]">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-brand-mute dark:text-[#9aa1ad]">
+                  Savings breakdown
+                </p>
+                <div className="mt-1 flex items-center justify-between text-brand-ink dark:text-[#f2f3f5]">
+                  <span>Delivery</span>
+                  {freeDeliveryUnlocked ? (
+                    <span>
+                      <span className="mr-1 text-brand-mute line-through dark:text-[#9aa1ad]">
+                        {formatINR(STANDARD_DELIVERY_FEE)}
+                      </span>
+                      <span className="font-bold text-brand-greenText dark:text-[#5fce74]">
+                        FREE
+                      </span>
+                    </span>
+                  ) : (
+                    <span>{formatINR(STANDARD_DELIVERY_FEE)}</span>
+                  )}
+                </div>
+                <div className="mt-1 flex items-center justify-between text-brand-ink dark:text-[#f2f3f5]">
+                  <span>Delivery savings</span>
+                  <span className="font-semibold text-brand-greenText dark:text-[#5fce74]">
+                    {formatINR(deliverySavings)}
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-center justify-between border-t border-brand-line pt-1.5 font-bold text-brand-ink dark:border-[#2c3240] dark:text-white">
+                  <span>Total savings</span>
+                  <span>{formatINR(deliverySavings)}</span>
+                </div>
+              </div>
+
+              <p className="mt-2 text-[11px] text-brand-mute dark:text-[#9aa1ad]">
                 Prices in Indian Rupees (INR ₹). Taxes calculated at checkout.
               </p>
               <button
