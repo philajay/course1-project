@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 
 export const CATEGORIES = ["All", "Electronics", "Fashion", "Home", "Beauty"];
 
-export const CATEGORY_ART = {
-  All: { emoji: "🛍️", bg: "from-[#f1f1f1] to-[#e4e4e4] dark:from-[#2a2f3a] dark:to-[#222733]" },
-  Electronics: { emoji: "🎧", bg: "from-[#eaf2ff] to-[#d5e5ff] dark:from-[#1b2a44] dark:to-[#162238]" },
-  Fashion: { emoji: "👗", bg: "from-[#fff0f6] to-[#ffd9e8] dark:from-[#3a2030] dark:to-[#2c1824]" },
-  Home: { emoji: "🏠", bg: "from-[#eefbf1] to-[#d4f5de] dark:from-[#173126] dark:to-[#12261d]" },
-  Beauty: { emoji: "✨", bg: "from-[#fff7e6] to-[#ffe8b8] dark:from-[#3a2e17] dark:to-[#2c2312]" },
+export const CATEGORY_EMOJI = {
+  All: "🛍️",
+  Electronics: "🎧",
+  Fashion: "👗",
+  Home: "🏠",
+  Beauty: "✨",
 };
+
+export const CACHE_KEY = "bazaar-catalog-v1";
 
 const inr = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -17,6 +19,39 @@ const inr = new Intl.NumberFormat("en-IN", {
 });
 
 export const formatINR = (price) => inr.format(price);
+
+export function readCatalogCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.items)) return null;
+    return parsed.items;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCatalogCache(items) {
+  try {
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({ items, savedAt: new Date().toISOString() })
+    );
+  } catch {
+    /* storage unavailable or full */
+  }
+}
+
+export function postCartEvent(event) {
+  return fetch("/api/cart-events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(event),
+  }).catch(() => {
+    /* best-effort: never block the cart UI */
+  });
+}
 
 export function useDebouncedValue(value, delay = 300) {
   const [debounced, setDebounced] = useState(value);

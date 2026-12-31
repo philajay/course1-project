@@ -22,7 +22,7 @@ function stockBadge(stock) {
   };
 }
 
-export default function ProductCard({ item }) {
+export default function ProductCard({ item, inCartQty = 0, onAdd }) {
   const badge = stockBadge(item.stock);
   const soldOut = item.stock <= 0;
 
@@ -60,10 +60,17 @@ export default function ProductCard({ item }) {
           <button
             type="button"
             disabled={soldOut}
-            aria-label={soldOut ? `${item.title} is out of stock` : `Add ${item.title} to cart`}
+            onClick={() => onAdd?.(item)}
+            aria-label={
+              soldOut
+                ? `${item.title} is out of stock`
+                : inCartQty > 0
+                  ? `Add another ${item.title} to cart`
+                  : `Add ${item.title} to cart`
+            }
             className="rounded-lg border border-brand-green px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-brand-green transition hover:bg-brand-green hover:text-white disabled:cursor-not-allowed disabled:border-[#cfcfcf] disabled:text-[#9a9a9a] disabled:hover:bg-transparent dark:border-[#3fae4a] dark:text-[#5fce74] dark:hover:bg-brand-green dark:hover:text-white dark:disabled:border-[#3a4150] dark:disabled:text-[#6b7280] dark:disabled:hover:bg-transparent"
           >
-            {soldOut ? "Sold out" : "Add"}
+            {soldOut ? "Sold out" : inCartQty > 0 ? `Add · ${inCartQty}` : "Add"}
           </button>
         </div>
       </div>

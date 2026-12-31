@@ -1,6 +1,13 @@
 import { CartIcon, CloseIcon, MoonIcon, SearchIcon, SunIcon } from "./icons.jsx";
 
-export default function Header({ query, onQueryChange, theme, onToggleTheme }) {
+export default function Header({
+  query,
+  onQueryChange,
+  theme,
+  onToggleTheme,
+  cartCount = 0,
+  onCartClick,
+}) {
   return (
     <header className="sticky top-0 z-30 border-b border-brand-line bg-white/95 backdrop-blur dark:border-[#242934] dark:bg-[#0f1115]/95">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:flex-nowrap md:px-10 md:py-4">
@@ -63,13 +70,14 @@ export default function Header({ query, onQueryChange, theme, onToggleTheme }) {
           </button>
           <button
             type="button"
-            className="hidden h-10 items-center gap-2 rounded-lg border border-brand-line bg-[#f8f8f8] px-4 text-sm font-semibold text-brand-ink transition hover:border-brand-green hover:text-brand-green md:flex dark:border-[#2c3240] dark:bg-[#1a1d24] dark:text-[#f2f3f5] dark:hover:border-brand-greenText dark:hover:text-[#5fce74]"
-            aria-label="My Cart, 0 items"
+            onClick={onCartClick}
+            className="flex h-10 items-center gap-2 rounded-lg border border-brand-line bg-[#f8f8f8] px-3 text-sm font-semibold text-brand-ink transition hover:border-brand-green hover:text-brand-green md:px-4 dark:border-[#2c3240] dark:bg-[#1a1d24] dark:text-[#f2f3f5] dark:hover:border-brand-greenText dark:hover:text-[#5fce74]"
+            aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
           >
             <CartIcon className="h-4 w-4" />
-            My Cart
+            <span className="hidden sm:inline">My Cart</span>
             <span className="rounded-full bg-brand-green px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
-              0
+              {cartCount}
             </span>
           </button>
         </div>

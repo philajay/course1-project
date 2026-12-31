@@ -27,3 +27,8 @@
 - Day 02: Cloud Functions runtime moved from nodejs20 to nodejs22 (Node 20
   decommissioned on Firebase on 2026-10-30); `STACK.md` and `stack.json` updated
   to Node.js 22+ / nodejs22 to stay consistent.
+- Day 04: Local-only resilience + cart work (no deploy): catalog cached in
+  `localStorage["bazaar-catalog-v1"]` (full catalog from empty-query responses),
+  3s fetch timeout, red "Live updates paused" banner + Retry, `?fail=true`
+  simulated 500, category pills, slide-out Cart drawer, `POST /api/cart-events`
+  structured JSON logs.

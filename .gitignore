@@ -11,3 +11,5 @@ frontend/dist/
 .course-manifest.json
 .DS_Store
 npm-debug.log*
+
+firebase-debug.log*

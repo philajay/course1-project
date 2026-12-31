@@ -36,6 +36,8 @@ export default function ProductGrid({
   error,
   query,
   category,
+  cartQuantities = {},
+  onAdd,
   onRetry,
   onClear,
 }) {
@@ -78,7 +80,7 @@ export default function ProductGrid({
       ) : error ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 px-6 py-14 text-center dark:border-red-900/50 dark:bg-red-950/30">
           <p className="text-lg font-bold text-red-700 dark:text-red-300">
-            Something went wrong
+            Can&apos;t reach Bazaar right now
           </p>
           <p className="mt-1 max-w-sm text-sm text-red-600/80 dark:text-red-300/80">
             {error}
@@ -113,7 +115,12 @@ export default function ProductGrid({
       ) : (
         <div className={GRID_CLASS}>
           {products.map((item) => (
-            <ProductCard key={item.id} item={item} />
+            <ProductCard
+              key={item.id}
+              item={item}
+              inCartQty={cartQuantities[item.id] || 0}
+              onAdd={onAdd}
+            />
           ))}
         </div>
       )}

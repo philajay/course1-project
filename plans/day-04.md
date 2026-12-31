@@ -181,3 +181,17 @@ Empty cache + pending fetch still shows the existing skeleton.
 - [ ] Every cart action posts `POST /api/cart-events`
 - [ ] Local emulator logs show structured JSON cart events
 - [ ] **No `firebase deploy` performed (local only)**
+
+## Execution log (completed — local only, no deploy)
+- Backend `backend/server.js`: added `?fail=true` → 500 JSON before catalog read; added `POST /api/cart-events` with validation (400 JSON for invalid action/fields), structured single-line JSON logs (`add`, `increment`, `decrement`, `remove`, `clear`), JSON parse error handler → 400 JSON. `GET /api/items?q=` and `/api/health` unchanged.
+- Frontend: `lib.js` cache/event helpers (`localStorage["bazaar-catalog-v1"]`), `App.jsx` cache-first load + 3s AbortController timeout + red “Live updates paused” Retry banner + cart state/events, new `CategoryPills.jsx`, `CartDrawer.jsx`, `OfflineBanner.jsx`, updated `Header.jsx` (mobile cart button + live count), `ProductCard.jsx` (functional ADD + in-cart count), `ProductGrid.jsx`; removed `CategoryTiles.jsx`.
+- Local build: `frontend/dist` rebuilt; `npm run stack:check` PASS.
+- Local emulator (`http://127.0.0.1:5000`) tests via Playwright:
+  - Normal: 34 products, 5 pills (All + 4), search `headphones` = 1 API call.
+  - Pills: Fashion = 9 (all Fashion), All = 34.
+  - Cart: add Headphones (₹2,399) + Earbuds (₹1,499) → drawer rows 2, subtotal ₹3,898; `+` → qty 2, subtotal ₹6,297; `−` → ₹3,898; remove → ₹2,399; clear → “Your cart is empty”; events logged for `add, add, increment, decrement, remove, clear`; subtotal/quantities update synchronously on click.
+  - Offline (API blocked): cached 34 products visible **8ms before** the API fetch; red banner `rgb(254,242,242)` with Retry; cached search `kurti` works offline; Retry recovers and clears banner; 0 uncaught page errors (only browser network-failure resource logs).
+  - `?fail=true`: live API returns HTTP 500 JSON; site shows 34 cached products + banner; empty-cache failure shows “Can't reach Bazaar right now” + Retry with 0 page errors.
+  - Cart event logs verified via local server: structured JSON for all 5 actions; invalid action → 400 JSON. (Emulator's own body-parser returns HTML 400 for malformed JSON before reaching Express; valid-JSON invalid payloads return JSON 400.)
+  - Screenshots: `.course/design/day04-mobile.png`, `day04-mobile-cart.png`, `day04-mobile-offline.png`, `day04-desktop.png`, `day04-desktop-fail.png`.
+- Not performed: `firebase deploy` (local-only request); live site unchanged; real phone/cellular not tested.
