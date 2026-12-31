@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import CartDrawer from "./components/CartDrawer.jsx";
 import CategoryPills from "./components/CategoryPills.jsx";
+import FlashDealsBanner from "./components/FlashDealsBanner.jsx";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import HeroBanner from "./components/HeroBanner.jsx";
@@ -216,6 +217,8 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <FlashDealsBanner />
+
       <Header
         query={query}
         onQueryChange={setQuery}
