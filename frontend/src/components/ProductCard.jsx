@@ -1,5 +1,7 @@
 import { formatINR } from "../lib.js";
 
+const LOW_STOCK_THRESHOLD = 5;
+
 function stockBadge(stock) {
   if (stock <= 0) {
     return {
@@ -8,9 +10,9 @@ function stockBadge(stock) {
       dot: "bg-[#9ca3af]",
     };
   }
-  if (stock <= 5) {
+  if (stock <= LOW_STOCK_THRESHOLD) {
     return {
-      text: `Only ${stock} left`,
+      text: `Only ${stock} left!`,
       className: "text-[#b45309] dark:text-[#fbbf24]",
       dot: "bg-[#f59e0b]",
     };
