@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import ProductCard from "./ProductCard.jsx";
 
 const GRID_CLASS =
@@ -48,6 +49,17 @@ export default function ProductGrid({
       : "All products";
 
   const showClear = Boolean(query) || category !== "All";
+  const [sort, setSort] = useState("default");
+
+  const sortedProducts = useMemo(() => {
+    if (sort === "price-asc") {
+      return [...products].sort((a, b) => a.price - b.price);
+    }
+    if (sort === "price-desc") {
+      return [...products].sort((a, b) => b.price - a.price);
+    }
+    return products;
+  }, [products, sort]);
 
   return (
     <section id="catalog" className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-4 pt-6 md:px-10 md:pt-8">
@@ -64,15 +76,34 @@ export default function ProductGrid({
                 : `${products.length} ${products.length === 1 ? "product" : "products"} available`}
           </p>
         </div>
-        {showClear && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="text-sm font-semibold text-brand-greenText transition hover:text-brand-green dark:text-[#5fce74] dark:hover:text-white"
+        <div className="flex flex-wrap items-center gap-3">
+          {showClear && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="text-sm font-semibold text-brand-greenText transition hover:text-brand-green dark:text-[#5fce74] dark:hover:text-white"
+            >
+              Clear filters
+            </button>
+          )}
+          <label
+            htmlFor="sort-price"
+            className="flex items-center gap-2 text-xs font-semibold text-brand-mute dark:text-[#9aa1ad]"
           >
-            Clear filters
-          </button>
-        )}
+            <span>Sort</span>
+            <select
+              id="sort-price"
+              aria-label="Sort by price"
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+              className="h-10 rounded-lg border border-brand-line bg-white px-3 text-sm font-medium text-brand-ink outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 dark:border-[#2c3240] dark:bg-[#1a1d24] dark:text-[#f2f3f5]"
+            >
+              <option value="default">Default</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       {loading ? (
@@ -114,7 +145,7 @@ export default function ProductGrid({
         </div>
       ) : (
         <div className={GRID_CLASS}>
-          {products.map((item) => (
+          {sortedProducts.map((item) => (
             <ProductCard
               key={item.id}
               item={item}
